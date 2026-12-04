@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nerdminer Nerdnode Webflasher</title>
+<link rel="icon" href="icon.png">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --red:#F43C1E;--red2:#d83418;
+  --bg:#000;--bg2:#0b0b0c;--bg3:#151517;
+  --card:#111113;--border:#1f1f22;--border2:#2a2a2e;
+  --t1:#f5f5f7;--t2:#8e8e93;--t3:#48484a;
+  --green:#30d158;--gold:#ffb340;--blue:#409cff;
+  --font:'Satoshi',-apple-system,system-ui,sans-serif;
+}
+html{background:var(--bg);color:var(--t1);font-family:var(--font);min-height:100vh;}
+body{min-height:100vh;display:flex;flex-direction:column;}
+
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 40px;height:64px;
+  border-bottom:1px solid var(--border);background:rgba(0,0,0,.9);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:100;}
+.nav-brand{display:flex;align-items:flex-end;gap:1px;text-decoration:none;justify-self:start;}
+.nav-brand img{height:23px;width:auto;display:block;margin-bottom:1px;}   /* Icon = das "N" */
+.nav-name{font-size:19px;font-weight:900;color:var(--t1);letter-spacing:-.3px;line-height:1;}
+.nav-name em{color:var(--red);font-style:normal;}                           /* gleicher Ton wie das Icon */
+.nav-title{font-size:22px;font-weight:900;color:var(--t1);letter-spacing:-.4px;text-align:center;}
+.nav-links{display:flex;gap:24px;align-items:center;justify-self:end;}
+.nav-links a{font-size:13px;font-weight:500;color:var(--t2);text-decoration:none;transition:color .15s;}
+.nav-links a:hover{color:var(--t1);}
+.nav-badge{font-size:10px;font-weight:700;background:rgba(244,60,30,.14);border:1px solid rgba(244,60,30,.35);
+  color:var(--red);padding:3px 9px;border-radius:20px;letter-spacing:.8px;}
+
+.hero{text-align:center;padding:72px 20px 56px;border-bottom:1px solid var(--border);
+  background:radial-gradient(ellipse 80% 55% at 50% 0%, rgba(244,60,30,.09) 0%, transparent 70%);}
+.hero-wordmark{display:block;margin:0 auto 10px;width:min(460px,80vw);height:auto;}
+.hero-logo{width:min(400px,78vw);height:auto;display:block;margin:0 auto 26px;mix-blend-mode:lighten;}
+.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:var(--red);margin-bottom:14px;}
+.hero-title{font-size:48px;font-weight:900;letter-spacing:-1.6px;line-height:1.05;margin-bottom:14px;}
+.hero-title .nc{white-space:nowrap;}
+.hero-title .nc img{height:.86em;width:auto;vertical-align:-.04em;margin-right:.02em;}   /* Icon = das "N" wie im NerdClock-Logo */
+.hero-title .nc em{color:var(--red);font-style:normal;}
+.hero-sub{font-size:17px;color:var(--t2);max-width:540px;margin:0 auto 28px;line-height:1.6;}
+.hero-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;background:var(--bg3);
+  border:1px solid var(--border2);font-size:12px;font-weight:500;color:var(--t2);}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+
+main{flex:1;max-width:920px;margin:0 auto;padding:56px 20px;width:100%;}
+
+.flash-card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:24px;}
+.flash-card-header{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.flash-card-title{font-size:19px;font-weight:700;}
+.version-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.5px;
+  color:var(--gold);background:rgba(255,179,64,.1);border:1px solid rgba(255,179,64,.25);border-radius:20px;padding:4px 12px;}
+.version-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);}
+.flash-card-body{padding:28px;}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px;}
+.step{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.step-num{width:30px;height:30px;border-radius:50%;background:rgba(244,60,30,.14);border:1px solid rgba(244,60,30,.35);
+  color:var(--red);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.step-title{font-size:14px;font-weight:700;margin-bottom:5px;}
+.step-desc{font-size:12.5px;color:var(--t2);line-height:1.55;}
+.step-tag{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:600;color:var(--t2);background:var(--bg2);
+  border:1px solid var(--border);border-radius:5px;padding:2px 8px;}
+
+.flash-zone{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:30px;text-align:center;transition:border-color .2s;}
+.flash-zone:hover{border-color:rgba(244,60,30,.3);}
+.flash-zone-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+.flash-zone-sub{font-size:12.5px;color:var(--t2);margin-bottom:22px;line-height:1.6;}
+.dl-btn{display:inline-block;text-decoration:none;text-align:center;background:var(--red);color:#fff;font:700 15px var(--font);padding:14px 34px;border-radius:12px;
+  border:none;letter-spacing:.2px;box-shadow:0 6px 28px rgba(244,60,30,.3);transition:background .15s;}
+.dl-btn:hover{background:var(--red2);}
+esp-web-install-button button,.nmf-btn{background:var(--red);color:#fff;font:700 15px var(--font);padding:14px 34px;border-radius:12px;
+  border:none;cursor:pointer;letter-spacing:.2px;box-shadow:0 6px 28px rgba(244,60,30,.3);transition:background .15s;}
+esp-web-install-button button:hover,.nmf-btn:hover{background:var(--red2);}
+#premium-apex esp-web-install-button button:hover{background:#3A3A3D !important;}
+#premium-apex .nmf-btn:hover{background:#3A3A3D !important;}
+.flash-note{font-size:11.5px;color:var(--t3);margin-top:16px;line-height:1.7;}
+.flash-note strong{color:var(--t2);}
+
+.browser-warn{display:none;background:rgba(255,179,64,.08);border:1px solid rgba(255,179,64,.25);border-radius:12px;
+  padding:14px 18px;margin-bottom:20px;font-size:13px;color:var(--gold);line-height:1.6;}
+.browser-warn a{color:var(--gold);}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;}
+.info-card h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--red);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px;font-size:13px;}
+.info-row:last-child{margin-bottom:0;}
+.info-key{color:var(--t2);}
+.info-val{color:var(--t1);font-weight:500;text-align:right;}
+.info-val code{background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:1px 7px;font-size:12px;font-family:ui-monospace,monospace;}
+
+.changelog{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:24px;}
+.changelog-header{padding:20px 28px;border-bottom:1px solid var(--border);}
+.changelog-header h3{font-size:17px;font-weight:700;}
+.cl-list{padding:22px 28px;display:flex;flex-direction:column;gap:18px;}
+.cl-item{display:flex;gap:14px;}
+.cl-ver{font-size:11px;font-weight:700;color:var(--red);background:rgba(244,60,30,.1);border:1px solid rgba(244,60,30,.25);
+  border-radius:6px;padding:2px 9px;white-space:nowrap;align-self:flex-start;margin-top:1px;}
+.cl-title{font-size:14px;font-weight:700;margin-bottom:6px;}
+.cl-notes{font-size:12.5px;color:var(--t2);line-height:1.75;}
+.cl-tag{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px;}
+.cl-tag.new{background:rgba(48,209,88,.12);color:var(--green);}
+.cl-tag.imp{background:rgba(255,179,64,.12);color:var(--gold);}
+
+.compat{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:22px 28px 0;}
+.compat-item{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px 18px;border-left:3px solid var(--red);}
+.compat-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.compat-desc{font-size:12.5px;color:var(--t2);line-height:1.55;}
+.compat-foot{padding:16px 28px 22px;font-size:12.5px;color:var(--t2);}
+
+footer{border-top:1px solid var(--border);padding:26px 40px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--t3);}
+footer a{color:var(--t3);text-decoration:none;transition:color .15s;}
+footer a:hover{color:var(--t2);}
+footer b{color:var(--red);}
+.footer-links{display:flex;gap:20px;}
+
+@media(max-width:640px){
+  .steps,.info-grid,.compat{grid-template-columns:1fr;}
+  .hero-title{font-size:34px;}
+  nav{padding:0 16px;gap:8px;} .nav-name{font-size:16px;} .nav-brand img{height:19px;} .nav-title{font-size:17px;} main{padding:36px 16px;}
+  footer{flex-direction:column;gap:12px;text-align:center;}
+}
+.nmf-btn:disabled{opacity:.5;cursor:default;}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:200;padding:16px;}
+.dlg-bg.on{display:flex;}
+.dlg{background:var(--card);border:1px solid var(--border2);border-radius:20px;width:100%;max-width:460px;padding:30px 28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.dlg h3{font-size:20px;font-weight:900;letter-spacing:-.3px;margin-bottom:8px;}
+.dlg p{font-size:13.5px;color:var(--t2);line-height:1.6;margin-bottom:18px;}
+.dlg p b{color:var(--t1);}
+.dlg-dev{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--red);margin-bottom:10px;}
+.dlg-opt{display:block;width:100%;text-align:left;background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:15px 16px;margin-bottom:10px;
+  cursor:pointer;color:var(--t1);font:inherit;transition:border-color .15s;}
+.dlg-opt:hover{border-color:rgba(244,60,30,.5);}
+.dlg-opt b{display:block;font-size:15px;margin-bottom:3px;}
+.dlg-opt span{font-size:12.5px;color:var(--t2);line-height:1.5;}
+.dlg-opt .rec{display:inline-block;font-size:10px;font-weight:700;color:var(--green);background:rgba(48,209,88,.12);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px;}
+.dlg-bar{height:10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:6px 0 10px;}
+.dlg-bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s;}
+.dlg-pct{font-size:13px;color:var(--t2);display:flex;justify-content:space-between;margin-bottom:6px;}
+.dlg-act{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.dlg-act button{font:700 14px var(--font);border-radius:11px;padding:11px 22px;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--t1);}
+.dlg-act button.main{background:var(--red);border-color:var(--red);color:#fff;}
+.dlg-ok,.dlg-err{width:52px;height:52px;border-radius:50%;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.dlg-ok{background:rgba(48,209,88,.14);color:var(--green);}
+.dlg-err{background:rgba(244,60,30,.14);color:var(--red);}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="https://nerdminer.de" target="_blank"><span class="nav-name">Nerd<em>miner</em>.de</span></a>
+  <div></div>
+  <div class="nav-links">
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">We do Bitcoin</div>
+  <h1 class="hero-title"><img class="hero-wordmark" src="nerdminer_boot_logo.png" alt="Nerdminer.de"><br>Nerdminer Nerdnode Webflasher</h1>
+  <p class="hero-sub">Firmware für NerdMiner, Bitaxe, NerdAxe und BitForge direkt aus dem Browser aufspielen. Die NerdNode-Karte gibt es zum Download –
+     ohne Download, ohne Programme, ohne Terminal.</p>
+  <div class="hero-chips">
+    <div class="chip"><div class="chip-dot"></div>Chrome &amp; Edge</div>
+    <div class="chip">NerdMiner Classic 1,9"</div>
+    <div class="chip">NerdMiner 2,8"</div>
+  </div>
+</div>
+
+<main>
+  <div class="browser-warn" id="browser-warn">
+    <strong>Bitte Chrome oder Edge am Computer verwenden.</strong>
+    Safari, Firefox und Handys unterstützen das Flashen über USB nicht.
+    <a href="https://www.google.com/chrome/" target="_blank">Chrome herunterladen →</a>
+  </div>
+
+  <div class="flash-card">
+    <div class="flash-card-header">
+      <div class="flash-card-title">NerdAxe installieren</div>
+      <div class="version-badge"><div class="version-dot"></div>Pool.Nerdminer.de</div>
+    </div>
+    <div class="flash-card-body">
+      <div class="info-grid" style="margin-bottom:0">
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdAxe Gaia</div>
+          <div class="flash-zone-sub">BM1373 · 350 MHz / 930 mV · ca. 2,4 TH/s bei 31 W · v1.1.0-31 (Hersteller-Stand 04.09.) · Pool 4333 verschlüsselt (TLS)</div>
+          <button class="nmf-btn" data-manifest="manifest-nagaia.json" data-kind="nx">NerdAxe Gaia installieren</button>
+        </div>
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdQAxe++</div>
+          <div class="flash-zone-sub">4 × BM1370 · 650 MHz / 1180 mV · ca. 5,3 TH/s · v1.1.1 · Pool 4333 verschlüsselt (TLS)</div>
+          <button class="nmf-btn" data-manifest="manifest-nqaxeplus.json" data-kind="nx">NerdQAxe++ installieren</button>
+        </div>
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdAxe Gamma</div>
+          <div class="flash-zone-sub">BM1370 · 640 MHz / 1140 mV · ca. 1,3 TH/s · v1.1.3 · Pool 4333 verschlüsselt (TLS)</div>
+          <button class="nmf-btn" data-manifest="manifest-nagamma.json" data-kind="nx">NerdAxe Gamma installieren</button>
+        </div>
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdAxe Ultra</div>
+          <div class="flash-zone-sub">BM1366 · 575 MHz / 1200 mV · ca. 0,5 TH/s · v1.1.3 · Pool 4333 verschlüsselt (TLS)</div>
+          <button class="nmf-btn" data-manifest="manifest-naultra.json" data-kind="nx">NerdAxe Ultra installieren</button>
+        </div>
+      </div>
+      <div class="flash-note">Nach dem Aufspielen erscheint das WLAN <strong>NerdAxe_…</strong>: Verbinde dich damit, tippe auf die <strong>Lupe</strong>, wähle <strong>dein WLAN</strong>, gib das WLAN-Passwort ein, speichere und starte neu (<strong>Restart</strong>). Danach erreichst du das Dashboard über die <strong>IP-Adresse</strong> des Miners (steht im Router). Dort unter <strong>Einstellungen</strong> trägst du <strong>deine BTC-Adresse</strong> ein (Feld „meine BTC-Adresse“ ersetzen) und kannst den Pool ändern. Primary und Fallback Pool sind auf Pool.Nerdminer.de voreingestellt.</div>
+    </div>
+  </div>
+
+  <div class="flash-card">
+    <div class="flash-card-header">
+      <div class="flash-card-title">NerdMiner installieren</div>
+      <div class="version-badge"><div class="version-dot"></div>Pool.Nerdminer.de</div>
+    </div>
+    <div class="flash-card-body">
+      <div class="info-grid" style="margin-bottom:0">
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdMiner Classic 1,9"</div>
+          <div class="flash-zone-sub">LilyGO T-Display S3 · v1.8.3 (~253 KH/s)</div>
+          <button class="nmf-btn" data-manifest="manifest-nm19.json" data-kind="nm">Classic 1,9" installieren</button>
+        </div>
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdMiner 2,8" / GIGA</div>
+          <div class="flash-zone-sub">ESP32-2432S028 · alle Varianten · v1.8.3 (~345 KH/s)</div>
+          <button class="nmf-btn" data-manifest="manifest-nm28.json" data-kind="nm">2,8" installieren</button>
+        </div>
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdMiner USB</div>
+          <div class="flash-zone-sub">LilyGO T-Dongle S3 · v1.8.3</div>
+          <button class="nmf-btn" data-manifest="manifest-nmusb.json" data-kind="nm">USB-NerdMiner installieren</button>
+        </div>
+      </div>
+      <div class="flash-note">Nach dem Aufspielen erscheint das WLAN <strong>NerdMinerAP</strong> (Passwort <strong>MineYourCoins</strong>):
+        WLAN und BTC-Adresse mit Namen eintragen, z. B. <strong>bc1q….Wohnzimmer</strong> – Pool.Nerdminer.de ist voreingestellt.<br>
+        2,8": Farben falsch? In der Einrichtung den Haken „Invert Display Colors“ setzen. Danach findet die NerdClock den Miner per Lupe.</div>
+    </div>
+  </div>
+
+  <div class="flash-card">
+    <div class="flash-card-header">
+      <div class="flash-card-title">Bitaxe installieren</div>
+      <div class="version-badge"><div class="version-dot"></div>Pool.Nerdminer.de</div>
+    </div>
+    <div class="flash-card-body">
+      <div class="info-grid" style="margin-bottom:0">
+        <div class="flash-zone">
+          <div class="flash-zone-title">Bitaxe Gamma 603 – großes Display 2,42"</div>
+          <div class="flash-zone-sub">2,42"-Display · großer Kühler · ca. 1,54 TH/s · ESP-Miner v2.15.4</div>
+          <button class="nmf-btn" data-manifest="manifest-bx603g.json" data-kind="bx">603 großes Display installieren</button>
+        </div>
+        <div class="flash-zone">
+          <div class="flash-zone-title">Bitaxe Gamma 603 – kleines Display 0,91"</div>
+          <div class="flash-zone-sub">0,91"-Display · großer Kühler · ca. 1,54 TH/s · ESP-Miner v2.15.4</div>
+          <button class="nmf-btn" data-manifest="manifest-bx603k.json" data-kind="bx">603 kleines Display installieren</button>
+        </div>
+        <div class="flash-zone">
+          <div class="flash-zone-title">Bitaxe Gamma 602 – großes Display 2,4"</div>
+          <div class="flash-zone-sub">2,4"-Display · ca. 1,3 TH/s · ESP-Miner v2.15.4</div>
+          <button class="nmf-btn" data-manifest="manifest-bx602g.json" data-kind="bx">602 installieren</button>
+        </div>
+      </div>
+      <div class="flash-note">Nach dem Aufspielen erscheint das WLAN <strong>Bitaxe_…</strong>: Verbinde dich damit, tippe auf die <strong>Lupe</strong>, wähle <strong>dein WLAN</strong>, gib das WLAN-Passwort ein, speichere und starte neu (<strong>Restart</strong>). Danach erreichst du das Dashboard über die <strong>IP-Adresse</strong> des Miners (steht im Router). Dort unter <strong>Einstellungen</strong> trägst du <strong>deine BTC-Adresse</strong> ein (Feld „meine BTC-Adresse“ ersetzen) und kannst den Pool ändern. Primary und Secondary Pool sind auf Pool.Nerdminer.de voreingestellt. Updates bitte immer hier über den Webflasher, nicht über das Dashboard.</div>
+    </div>
+  </div>
+
+  <div class="flash-card">
+    <div class="flash-card-header">
+      <div class="flash-card-title">BitForge Nano installieren</div>
+    </div>
+    <div class="flash-card-body">
+      <div class="flash-zone" id="bitforge-nano">
+        <div class="flash-zone-title">BitForge Nano Miner (v1.8.1, Nerdminer-Werkseinstellungen)</div>
+        <div class="flash-zone-sub">Der Nano-Miner selbst (ESP32-S3, USB-C) · offizielle forge-os-Software v1.8.1 mit Pool.Nerdminer.de (Port 4333, verschlüsselt) und den Stufen Öko · Normal · Power voreingestellt</div>
+        <button class="nmf-btn" data-manifest="manifest-bitforge-nano.json" data-kind="bn">BitForge Nano Miner installieren</button>
+        <div class="flash-note">
+          Nano per USB-C anschließen. Nach dem Aufspielen: über seinen WLAN-Zugang (Hotspot) mit der <strong>Lupe</strong> dein WLAN wählen, Passwort eingeben und speichern. Dann auf <strong>Save &amp; restart</strong> tippen (es gibt nur diesen einen Knopf). Danach das Dashboard über die IP-Adresse öffnen und unter <strong>Einstellungen</strong> die BTC-Adresse eintragen. Einstellungen des Nano gehen bei der Installation verloren.
+        </div>
+      </div>
+
+      <div class="flash-zone" id="bitforge">
+        <div class="flash-zone-title">BitForge Nano 2,8"-Display (Micro-USB)</div>
+        <div class="flash-zone-sub">ESP32-2432S028R · zeigt Hashrate, Chance, Bitcoin-Preis und Blockinfo deines BitForge Nano (Leistungsstufen Öko · Normal · Power)</div>
+        <button class="nmf-btn" data-manifest="manifest-bitforge.json" data-kind="mp">BitForge Nano Display (Micro-USB) installieren</button>
+        <div class="flash-note">
+          Display per USB anschließen. Im Fenster <strong>Update</strong> wählen (Einstellungen bleiben) oder <strong>Neu einrichten</strong> (alles löschen). Danach öffnet das Display das WLAN „BitForge-Display“ zur Einrichtung.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="changelog">
+    <div class="changelog-header"><h3>Die NerdClock zeigt deine Miner</h3></div>
+    <div class="compat">
+      <div class="compat-item">
+        <div class="compat-name">NerdMiner Classic 1,9"</div>
+        <div class="compat-desc">Hashrate, Shares und beste Difficulty live auf der NerdClock</div>
+      </div>
+      <div class="compat-item">
+        <div class="compat-name">NerdMiner 2,8"</div>
+        <div class="compat-desc">alle Varianten – einfach per Lupe im WLAN finden</div>
+      </div>
+      <div class="compat-item">
+        <div class="compat-name">NerdAxe · NerdQAxe · Bitaxe</div>
+        <div class="compat-desc">alle Miner mit AxeOS: Hashrate, Temperatur, Leistung</div>
+      </div>
+    </div>
+    <div class="compat-foot">Bis zu 5 Miner gleichzeitig · automatisch per Lupe finden oder IP-Adresse eintragen</div>
+  </div>
+
+  <div class="flash-card">
+    <div class="flash-card-header">
+      <div class="flash-card-title">NerdNode Software</div>
+      <div class="version-badge"><div class="version-dot"></div>Download</div>
+    </div>
+    <div class="flash-card-body">
+      <div class="info-grid" style="margin-bottom:0">
+        <div class="flash-zone">
+          <div class="flash-zone-title">NerdNode-Karte (Image)</div>
+          <div class="flash-zone-sub">Speicherkarte mit 32 GB oder mehr · v0.4.22 · 25.11.2026, 05:42 Uhr · 593 MB</div>
+          <a class="dl-btn" href="https://github.com/Sat-Timo82/NerdNode-Updates/releases/download/image-0.4.22/nerdnode-0.4.22.img.xz" target="_blank" rel="noopener">NerdNode-Karte herunterladen</a>
+        </div>
+      </div>
+      <div class="flash-note">
+        Prüfsumme (SHA-256 der Datei <strong>nerdnode-0.4.22.img.xz</strong>):<br>
+        <strong>10f227557ecd71fe8aba79659d55ecfb91f9227ff800b5b1f3a170794a8289de</strong><br>
+        Auf die Speicherkarte schreibst du die Datei mit dem <strong>Raspberry Pi Imager</strong> (unter Windows als Administrator starten, „Eigenes Image“ wählen, entpackt selbst). Lass die Prüfung am Ende vollständig durchlaufen. Danach die Karte in die NerdNode stecken und einschalten. Die NerdNode braucht dabei Internet (LAN-Kabel) und richtet sich selbst ein, das kann eine Weile dauern. Danach öffnest du <strong>nerdnode.local</strong>.</div>
+    </div>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Nach der Installation</h4>
+      <div class="info-row"><span class="info-key">Einrichtung</span><span class="info-val">direkt am Display</span></div>
+      <div class="info-row"><span class="info-key">Sprache</span><span class="info-val">Deutsch / English</span></div>
+      <div class="info-row"><span class="info-key">Miner finden</span><span class="info-val">Lupe oder IP-Adresse</span></div>
+      <div class="info-row"><span class="info-key">Einstellungen im Browser</span><span class="info-val"><code>nerdclock.local</code></span></div>
+      <div class="info-row"><span class="info-key">Updates</span><span class="info-val">automatisch über WLAN</span></div>
+    </div>
+    <div class="info-card">
+      <h4>Technik</h4>
+      <div class="info-row"><span class="info-key">Display</span><span class="info-val">7"-Touch-Display (800 × 480)</span></div>
+      <div class="info-row"><span class="info-key">Chip</span><span class="info-val">ESP32-S3 · 4 MB · 8 MB PSRAM</span></div>
+      <div class="info-row"><span class="info-key">Bildschirm</span><span class="info-val">800 × 480 RGB Touch</span></div>
+      <div class="info-row"><span class="info-key">Daten</span><span class="info-val">mempool.space u. a.</span></div>
+      <div class="info-row"><span class="info-key">Miner</span><span class="info-val">AxeOS · NerdMiner · Braiins OS</span></div>
+    </div>
+  </div>
+
+  <div class="changelog">
+    <div class="changelog-header"><h3>Was die NerdClock kann</h3></div>
+    <div class="cl-list">
+      <div class="cl-item">
+        <span class="cl-ver">v3.0.5</span>
+        <div>
+          <div class="cl-title">Schneller startklar</div>
+          <div class="cl-notes">
+            <span class="cl-tag imp">VERBESSERT</span>Markt und News werden direkt nach dem Start geladen – auch wenn ein Miner langsam antwortet
+          </div>
+        </div>
+      </div>
+      <div class="cl-item">
+        <span class="cl-ver">v3.0.4</span>
+        <div>
+          <div class="cl-title">Drittes Design: Nobel</div>
+          <div class="cl-notes">
+            <span class="cl-tag new">NEU</span>Design „Nobel“: hell, schlicht und edel – weiße Karten mit zartem Glanz, kräftige Heizstufen<br>
+            <span class="cl-tag imp">DESIGN</span>Jetzt drei Designs frei wählbar: Nerdminer, Bitcoin und Nobel
+          </div>
+        </div>
+      </div>
+      <div class="cl-item">
+        <span class="cl-ver">v3.0.3</span>
+        <div>
+          <div class="cl-title">Stabile Miner-Anzeige</div>
+          <div class="cl-notes">
+            <span class="cl-tag imp">VERBESSERT</span>Miner werden erst nach mehreren verpassten Antworten als offline angezeigt – kein kurzes Rot mehr
+          </div>
+        </div>
+      </div>
+      <div class="cl-item">
+        <span class="cl-ver">v3.0.2</span>
+        <div>
+          <div class="cl-title">Ruhige Updates</div>
+          <div class="cl-notes">
+            <span class="cl-tag imp">VERBESSERT</span>Eigene Update-Seite mit Fortschritt – kein Flackern mehr beim Installieren
+          </div>
+        </div>
+      </div>
+      <div class="cl-item">
+        <span class="cl-ver">v3.0.1</span>
+        <div>
+          <div class="cl-title">Miner-Übersicht</div>
+          <div class="cl-notes">
+            <span class="cl-tag imp">VERBESSERT</span>Hashpreis nur noch mit Bitcoin-Heizung – Solo-Miner bekommen keinen laufenden Ertrag<br>
+            <span class="cl-tag imp">DESIGN</span>Ohne Heizung: drei größere Kacheln bei den Minern
+          </div>
+        </div>
+      </div>
+      <div class="cl-item">
+        <span class="cl-ver">v3.0.0</span>
+        <div>
+          <div class="cl-title">Erste Version</div>
+          <div class="cl-notes">
+            <span class="cl-tag new">NEU</span>Bitcoin-Preis mit Verlauf · Blockhöhe · Mempool mit Gebühren und Pools<br>
+            <span class="cl-tag new">NEU</span>Neuer Block: Rand leuchtet auf, Konfetti, Hinweis<br>
+            <span class="cl-tag new">NEU</span>Eigene Miner im Netzwerk finden und anzeigen – mit Blockchance pro Tag, Monat und Jahr<br>
+            <span class="cl-tag new">NEU</span>Bitcoin-Heizung für Braiins-OS-Miner (z. B. S9) mit 5 Heizstufen, Pool direkt an der NerdClock einstellen<br>
+            <span class="cl-tag new">NEU</span>Uhr mit Bitcoin-Kalender, Netzwerk, Markt &amp; Stimmung, Bitcoin-Events<br>
+            <span class="cl-tag new">NEU</span>Automatische Updates mit „Was ist neu“-Hinweis<br>
+            <span class="cl-tag imp">DESIGN</span>Apple-Stil in Nerdminer-Rot, Bitcoin-Orange oder hell (Nobel) · Deutsch &amp; Englisch
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>© 2026 <b>Nerdminer.de</b></span>
+  <div class="footer-links">
+    <a href="https://nerdminer.de" target="_blank">Nerdminer.de</a>
+    <a href="https://flasher.nerdminer.de" target="_blank">flasher.nerdminer.de</a>
+  </div>
+</footer>
+
+<script>
+if (!('serial' in navigator)) document.getElementById('browser-warn').style.display = 'block';
+</script>
+<div class="dlg-bg" id="dlg"><div class="dlg" id="dlg-box"></div></div>
+<script type="module">
+import { ESPLoader, Transport } from "./esptool-0.4.5.js";
+// Eigener Ablauf statt ESP Web Tools: deutsche Fenster und echtes Update.
+// Update = alles außer dem Einstellungsbereich (NVS): WLAN, BTC-Adresse und Pool bleiben erhalten.
+// Neu einrichten = ganzen Speicher löschen, dann komplett aufspielen (Pool.Nerdminer.de voreingestellt).
+const NVS = { nm: [0x9000, 0xE000], bx: [0x9000, 0xF000], nx: [0x9000, 0xF000] };   // mp (mehrteilig): NVS wird beim Update nie beschrieben
+const dlg = document.getElementById("dlg"), box = document.getElementById("dlg-box");
+let busy = false;
+const show = h => { box.innerHTML = h; dlg.classList.add("on"); };
+const hide = () => { if (!busy) dlg.classList.remove("on"); };
+const toStr = u8 => { let r = ""; for (let i = 0; i < u8.length; i += 0x8000) r += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return r; };
+const quiet = { clean() {}, writeLine() {}, write() {} };
+const devName = b => b.closest(".flash-zone").querySelector(".flash-zone-title").textContent;
+window.addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+
+function error(title, text) {
+  busy = false;
+  show(`<div class="dlg-err">!</div><h3>${title}</h3><p>${text}</p>
+    <p>Probleme? Schreib uns: <b>service@nerdminer.de</b></p><div class="dlg-act"><button class="main" id="d-x">Schließen</button></div>`);
+  document.getElementById("d-x").onclick = hide;
+}
+
+async function start(btn) {
+  if (!("serial" in navigator)) { error("Browser wird nicht unterstützt", "Bitte <b>Chrome</b>, <b>Edge</b> oder <b>Brave</b> am Computer verwenden."); return; }
+  const name = devName(btn), kind = btn.dataset.kind;
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch (e) { return; }   // Auswahl abgebrochen
+  let man, build, want;
+  try { man = await (await fetch(btn.dataset.manifest, { cache: "no-cache" })).json(); build = man.builds[0]; want = build.chipFamily; }
+  catch (e) { error("Gerät nicht gefunden", "Die Software-Datei konnte nicht geladen werden. Bitte die Seite neu laden."); return; }
+  busy = true;
+  show(`<div class="dlg-dev">${name}</div><h3>Verbinde mit dem Miner …</h3><p>Einen Moment bitte.</p>`);
+  const transport = new Transport(port, false);
+  let loader, chip;
+  try {
+    loader = new ESPLoader({ transport, baudrate: kind === "bn" ? 230400 : 921600, romBaudrate: 115200, terminal: quiet });
+    chip = await loader.main();
+  } catch (e) {
+    try { await transport.disconnect(); } catch (_) {}
+    error("Keine Verbindung zum Miner", "Bitte ein USB-<b>Daten</b>kabel verwenden und es erneut versuchen.<br>Klappt es nicht: Taste <b>BOOT</b> am Miner gedrückt halten, USB-Kabel einstecken, Taste loslassen und noch einmal installieren.");
+    return;
+  }
+  // Chip-Familie vergleichen ("ESP32" / "ESP32-S3"), nicht die genaue Bezeichnung (z. B. "ESP32-D0WD-V3 (revision 3)")
+  const fam = loader.chip && loader.chip.CHIP_NAME ? loader.chip.CHIP_NAME : chip;
+  if (fam !== want) {
+    try { await transport.disconnect(); } catch (_) {}
+    error("Falsches Gerät gewählt", `Angeschlossen ist ein Gerät mit <b>${chip}</b> – das passt nicht zu „${name}“. Bitte oben das richtige Gerät wählen.`);
+    return;
+  }
+  busy = false;
+  const mode = kind === "bn" ? await new Promise(res => {
+    show(`<div class="dlg-dev">${name}</div><h3>Nano neu einrichten?</h3>
+      <p>Der Nano wird komplett gelöscht und frisch mit unseren Werkseinstellungen installiert (Pool.Nerdminer.de, Stufen Öko · Normal · Power). Danach trägst du WLAN und BTC-Adresse neu ein.</p>
+      <button class="dlg-opt" id="d-new"><b>Neu einrichten<span class="rec">Empfohlen</span></b><span>Alles löschen und frisch installieren.</span></button>
+      <div class="dlg-act"><button id="d-c">Abbrechen</button></div>`);
+    document.getElementById("d-new").onclick = () => res("new");
+    document.getElementById("d-c").onclick = () => res(null);
+  }) : await new Promise(res => {
+    show(`<div class="dlg-dev">${name}</div><h3>Wie möchtest du installieren?</h3>
+      <button class="dlg-opt" id="d-up"><b>Update</b><span>Nur für Geräte, die schon mit unserer Software laufen. Neue Software aufspielen, WLAN, BTC-Adresse und alle Einstellungen bleiben erhalten.</span></button>
+      <button class="dlg-opt" id="d-new"><b>Neu einrichten<span class="rec">Für neue Geräte</span></b><span>Für fabrikneue Geräte und zum Zurücksetzen. Alles löschen und frisch installieren, mit unseren Einstellungen. Danach WLAN und BTC-Adresse neu eintragen.</span></button>
+      <div class="dlg-act"><button id="d-c">Abbrechen</button></div>`);
+    document.getElementById("d-up").onclick = () => res("up");
+    document.getElementById("d-new").onclick = () => res("new");
+    document.getElementById("d-c").onclick = () => res(null);
+  });
+  if (!mode) { try { await transport.disconnect(); } catch (_) {} dlg.classList.remove("on"); return; }
+  busy = true;
+  const paint = (pct, txt) => show(`<div class="dlg-dev">${name}</div><h3>${mode === "up" ? "Update wird installiert" : "Wird neu installiert"}</h3>
+    <p><b>Bitte nicht abstecken</b> und das Fenster offen lassen. Das dauert etwa ${(kind === "bx" || kind === "nx" || kind === "bn") ? "2–4" : "1–2"} Minuten.</p>
+    <div class="dlg-pct"><span>${txt}</span><span>${pct} %</span></div><div class="dlg-bar"><i style="width:${pct}%"></i></div>`);
+  try {
+    paint(0, "Software wird geladen …");
+    const files = [];
+    for (const p of build.parts) {
+      const r = await fetch(p.path, { cache: "no-cache" });
+      if (!r.ok) throw new Error("Datei " + r.status);
+      files.push({ offset: p.offset, img: new Uint8Array(await r.arrayBuffer()) });
+    }
+    let parts;
+    if (mode === "new") {
+      paint(0, "Speicher wird gelöscht …");
+      await loader.eraseFlash();
+      parts = files.map(f => ({ address: f.offset, data: toStr(f.img) }));
+    } else if (files.length === 1 && files[0].offset === 0 && NVS[kind]) {
+      const img = files[0].img, [a, b] = NVS[kind];
+      parts = [{ address: 0, data: toStr(img.subarray(0, a)) }, { address: b, data: toStr(img.subarray(b)) }];
+    } else {
+      parts = files.map(f => ({ address: f.offset, data: toStr(f.img) }));
+    }
+    const total = parts.reduce((n, p) => n + p.data.length, 0), before = [0];
+    for (let i = 1; i < parts.length; i++) before[i] = before[i - 1] + parts[i - 1].data.length;
+    let last = -1;
+    await loader.writeFlash({ fileArray: parts, flashSize: "keep", flashMode: "keep", flashFreq: "keep", eraseAll: false, compress: true,
+      reportProgress: (i, written, size) => {
+        const pct = Math.min(99, Math.floor((before[i] + written / size * parts[i].data.length) / total * 100));
+        if (pct !== last) { last = pct; paint(pct, "Wird aufgespielt …"); }
+      } });
+    paint(100, "Neustart …");
+    await loader.hardReset();
+    try { await transport.disconnect(); } catch (_) {}
+  } catch (e) {
+    try { await transport.disconnect(); } catch (_) {}
+    error("Installation abgebrochen", "Die Verbindung wurde unterbrochen (" + (e && e.message ? e.message : e) + "). Bitte das Kabel prüfen und noch einmal installieren – der Miner nimmt dabei keinen Schaden.");
+    return;
+  }
+  busy = false;
+  const next = mode === "up"
+    ? "Dein Gerät startet neu und läuft mit deinen bisherigen Einstellungen weiter."
+    : (kind === "nx" ? "Dein Miner startet neu. Verbinde dich mit dem WLAN <b>NerdAxe_…</b>, tippe auf die <b>Lupe</b>, wähle dein WLAN, gib das Passwort ein, speichere und starte neu (Restart). Danach öffnest du das Dashboard über die IP-Adresse des Miners und trägst unter <b>Einstellungen</b> deine BTC-Adresse ein."
+                     : kind === "bx" ? "Dein Miner startet neu. Verbinde dich mit dem WLAN <b>Bitaxe_…</b>, tippe auf die <b>Lupe</b>, wähle dein WLAN, gib das Passwort ein, speichere und starte neu (Restart). Danach öffnest du das Dashboard über die IP-Adresse des Miners und trägst unter <b>Einstellungen</b> deine BTC-Adresse ein."
+                     : kind === "bn" ? "Dein Nano startet neu. Verbinde dich mit seinem WLAN-Zugang (Hotspot), tippe auf die <b>Lupe</b>, wähle dein WLAN, gib das Passwort ein und speichere. Dann auf <b>Save &amp; restart</b> tippen. Danach öffnest du das Dashboard über die IP-Adresse des Nanos und trägst unter <b>Einstellungen</b> deine BTC-Adresse ein." : kind === "hz" ? "Dein Display startet neu. Verbinde dich mit dem WLAN <b>NerdHeizungAP</b> (Passwort <b>nerdheizung</b>) und trage dein WLAN, Pool und Benutzer ein. Falsches WLAN? BOOT 5 Sekunden halten." : kind === "mp" ? "Dein Gerät startet neu und führt dich durch die Einrichtung."
+                     : "Dein Miner startet neu. Verbinde dich mit dem WLAN <b>NerdMinerAP</b> (Passwort <b>MineYourCoins</b>) und trage dein WLAN und deine BTC-Adresse ein.");
+  show(`<div class="dlg-ok">✓</div><h3>Fertig!</h3><p>${next}</p><p>Startet er nicht von selbst: USB-Kabel kurz ab- und wieder anstecken.</p>
+    <div class="dlg-act"><button class="main" id="d-x">Schließen</button></div>`);
+  document.getElementById("d-x").onclick = hide;
+}
+document.querySelectorAll(".nmf-btn").forEach(b => b.onclick = () => start(b));
+</script>
+<script>
+/* Deutsche Texte für das Installationsfenster (esp-web-tools liefert nur Englisch) */
+(function () {
+  var last = "";
+  document.addEventListener("click", function (e) {
+    var p = e.composedPath ? e.composedPath() : [];
+    for (var i = 0; i < p.length; i++) { if (p[i] && p[i].tagName === "ESP-WEB-INSTALL-BUTTON") { last = p[i].getAttribute("manifest") || ""; break; } }
+  }, true);
+  var T = {
+    "Installing": "Wird installiert", "Preparing installation": "Installation wird vorbereitet", "Wrapping up": "Wird abgeschlossen",
+    "Installation complete!": "Installation abgeschlossen!", "Installation failed": "Installation fehlgeschlagen", "Confirm Installation": "Installation bestätigen",
+    "Keep this page visible to prevent slow down": "Bitte dieses Fenster sichtbar lassen und das Gerät nicht abstecken, sonst wird es langsamer.",
+    "Erase device": "Gerät löschen", "Next": "Weiter", "Install": "Installieren", "Close": "Schließen", "Back": "Zurück", "Skip": "Überspringen",
+    "Connect": "Verbinden", "Logs & Console": "Protokoll und Konsole", "Download Logs": "Protokoll herunterladen", "Reset Device": "Gerät neu starten",
+    "Visit Device": "Gerät öffnen", "Erase User Data": "Benutzerdaten löschen", "Add to Home Assistant": "Zu Home Assistant hinzufügen",
+    "Fund Development": "Entwicklung unterstützen", "Configure Wi-Fi": "WLAN einrichten", "Network Name": "Netzwerkname", "Network": "Netzwerk",
+    "Password": "Passwort", "Continue": "Weiter", "Disconnected": "Getrennt", "Timeout": "Zeitüberschreitung", "Unable to connect": "Verbindung nicht möglich",
+    "Join other?": "Anderes Netzwerk?", "Failed to download manifest": "Installationsdaten konnten nicht geladen werden",
+    "Connect your device to the network to start using it.": "Verbinde dein Gerät mit dem WLAN, um es zu benutzen.",
+    "Device connected to the network!": "Gerät ist mit dem WLAN verbunden!",
+    "Do you want to reset your device and erase all user data from your device?": "Möchtest du das Gerät zurücksetzen und alle Benutzerdaten löschen?",
+    "Serial port is not ready. Close any other application using it and try again.": "Der USB-Anschluss ist nicht bereit. Schließe andere Programme, die ihn nutzen, und versuche es erneut.",
+    "All data on the device will be erased.": "Alle Daten auf dem Gerät werden gelöscht.",
+    "New installs typically benefit from erasing your device first.": "Bei einer Neuinstallation sollte das Gerät zuerst gelöscht werden.",
+    "Erasing": "Wird gelöscht", "Your device is running": "Auf deinem Gerät läuft"
+  };
+  function minutes() { return /premium/i.test(last) ? "etwa 5–6 Minuten" : "etwa 2 Minuten"; }
+  function tr(s) {
+    var t = s.replace(/\s+/g, " ").trim(); if (!t) return null;
+    if (T[t]) return T[t];
+    var m;
+    if ((m = t.match(/^This will take (a minute|\d+ minutes?)\.$/))) return "Das dauert " + minutes() + ".";
+    if ((m = t.match(/^Do you want to (install|update to) (.+)\?$/))) return "Möchtest du " + m[2] + (m[1] === "install" ? " installieren?" : " aktualisieren?");
+    if ((m = t.match(/^Install (.+)$/))) return m[1] + " installieren";
+    if ((m = t.match(/^Update (.+)$/))) return m[1] + " aktualisieren";
+    return null;
+  }
+  function walk(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { var r = tr(n.nodeValue); if (r) { var lead = n.nodeValue.match(/^\s*/)[0], tail = n.nodeValue.match(/\s*$/)[0]; n.nodeValue = lead + r + tail; } return; }
+    if (n.nodeType !== 1 && n.nodeType !== 11) return;
+    if (n.tagName === "SCRIPT" || n.tagName === "STYLE") return;
+    if (n.nodeType === 1) { ["label", "headline", "heading", "title"].forEach(function (a) { if (n.hasAttribute && n.hasAttribute(a)) { var r = tr(n.getAttribute(a)); if (r) n.setAttribute(a, r); } }); if (n.label && typeof n.label === "string") { var r2 = tr(n.label); if (r2) n.label = r2; } }
+    if (n.shadowRoot) { watch(n.shadowRoot); walk(n.shadowRoot); }
+    for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  var seen = new WeakSet();
+  function watch(root) {
+    if (seen.has(root)) return; seen.add(root);
+    new MutationObserver(function (ml) { ml.forEach(function (m) { walk(m.target); m.addedNodes.forEach(walk); }); }).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["label", "headline", "heading"] });
+  }
+  watch(document); setInterval(function () { walk(document.body); }, 400);
+})();
+</script>
+</body>
+</html>
