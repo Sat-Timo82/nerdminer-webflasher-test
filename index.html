@@ -77,7 +77,7 @@ main{flex:1;max-width:920px;margin:0 auto;padding:56px 20px;width:100%;}
 .dl-btn{display:inline-block;text-decoration:none;text-align:center;background:var(--red);color:#fff;font:700 15px var(--font);padding:14px 34px;border-radius:12px;
   border:none;letter-spacing:.2px;box-shadow:0 6px 28px rgba(244,60,30,.3);transition:background .15s;}
 .dl-btn:hover{background:var(--red2);}
-esp-web-install-button button,.nmf-btn{background:var(--red);color:#fff;font:700 15px var(--font);padding:14px 34px;border-radius:12px;
+esp-web-install-button button,.nmf-btn,.zip-btn{display:inline-block;text-decoration:none;background:var(--red);color:#fff;font:700 15px var(--font);padding:14px 34px;border-radius:12px;
   border:none;cursor:pointer;letter-spacing:.2px;box-shadow:0 6px 28px rgba(244,60,30,.3);transition:background .15s;}
 esp-web-install-button button:hover,.nmf-btn:hover{background:var(--red2);}
 #premium-apex esp-web-install-button button:hover{background:#3A3A3D !important;}
@@ -281,13 +281,11 @@ footer b{color:var(--red);}
       <div class="flash-card-title">BitForge Nano installieren</div>
     </div>
     <div class="flash-card-body">
-      <div class="flash-zone" id="bitforge-nano">
-        <div class="flash-zone-title">BitForge Nano Miner (v1.8.1, Nerdminer-Werkseinstellungen)</div>
-        <div class="flash-zone-sub">Der Nano-Miner selbst (ESP32-S3, USB-C) · offizielle forge-os-Software v1.8.1 mit Pool.Nerdminer.de (Port 4333, verschlüsselt) und den Stufen Öko · Normal · Power voreingestellt</div>
-        <button class="nmf-btn" data-manifest="manifest-bitforge-nano.json" data-kind="bn">BitForge Nano Miner installieren</button>
-        <div class="flash-note">
-          Nano per USB-C anschließen. Nach dem Aufspielen: über seinen WLAN-Zugang (Hotspot) mit der <strong>Lupe</strong> dein WLAN wählen, Passwort eingeben und speichern. Dann auf <strong>Save &amp; restart</strong> tippen (es gibt nur diesen einen Knopf). Danach das Dashboard über die IP-Adresse öffnen und unter <strong>Einstellungen</strong> die BTC-Adresse eintragen. Einstellungen des Nano gehen bei der Installation verloren.
-        </div>
+      <div class="flash-zone" id="bitforge-nano-zip">
+        <div class="flash-zone-title">BitForge Nano: ForgeOS 1.8.1 als 2-Dateien-Paket</div>
+        <div class="flash-zone-sub">Für den BitForge Nano Miner (ohne USB-Anschluss von außen): ZIP herunterladen, entpacken, dann im Dashboard unter Settings → „Install customized firmware“ zuerst <strong>bitforgeos.bin</strong> (Firmware, Schritt 1) und danach <strong>www.bin</strong> (Oberfläche, Schritt 2) hochladen</div>
+        <a class="zip-btn" href="bitforge-nano-forgeos-1.8.1-2-dateien.zip" download>ZIP herunterladen (2 MB)</a>
+        <div class="flash-note">Offizielle Dateien aus dem GitHub-Release v1.8.1. Die Reihenfolge ist wichtig: erst bitforgeos.bin, dann www.bin. Einstellungen bleiben beim Hochladen erhalten. Anleitung und Prüfsummen liegen in der ZIP.</div>
       </div>
 
       <div class="flash-zone" id="bitforge">
@@ -451,7 +449,7 @@ async function start(btn) {
     <div class="dlg-act"><button class="main" id="d-x">Schließen</button></div>`);
   document.getElementById("d-x").onclick = hide;
 }
-document.querySelectorAll(".nmf-btn").forEach(b => b.onclick = () => start(b));
+document.querySelectorAll("button.nmf-btn[data-manifest]").forEach(b => b.onclick = () => start(b));
 </script>
 <script>
 /* Deutsche Texte für das Installationsfenster (esp-web-tools liefert nur Englisch) */
