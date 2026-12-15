@@ -1,6 +1,6 @@
 {
-  "name": "NerdAxe Gamma (Nerdminer.de)",
-  "version": "1.1.3 Nerdminer.de",
+  "name": "NerdAxe Gamma (NerdX)",
+  "version": "Nerdminer-0.1.12",
   "new_install_prompt_erase": true,
-  "builds": [ { "chipFamily": "ESP32-S3", "parts": [ { "path": "nerdaxe-gamma.bin", "offset": 0 } ] } ]
+  "builds": [ { "chipFamily": "ESP32-S3", "parts": [ { "path": "nerdx-gamma.bin", "offset": 0 } ] } ]
 }
